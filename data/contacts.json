@@ -1,0 +1,6 @@
+{
+  "blog":     { "phone": "+7 900 000-00-00", "email": "jijov@yandex.ru" },
+  "rent":     { "phone": "+7 900 000-00-01", "email": "jijov@yandex.ru" },
+  "services": { "phone": "+7 900 000-00-02", "email": "jijov@yandex.ru" },
+  "shop":     { "phone": "+7 900 000-00-03", "email": "jijov@yandex.ru" }
+}
