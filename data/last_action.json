@@ -1,11 +1,10 @@
 {
-  "request_id": "req_1797584599945_j1lpl4",
-  "at": "2026-12-18T09:03:34.923172Z",
+  "request_id": "req_1797584704594_g4fbux",
+  "at": "2026-12-18T09:05:19.071446Z",
   "result": {
-    "ok": true,
-    "message": "если адрес зарегистрирован — письмо отправлено"
+    "error": "неверный email или пароль"
   },
-  "error": null,
+  "error": "неверный email или пароль",
   "code": null,
   "session_token": null,
   "session_expires": null

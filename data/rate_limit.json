@@ -3,5 +3,10 @@
     "key_hash": "d4e9c10a426d539ea51911e8377499aab0f50ee39f060e2266241ce39ae84ec8",
     "attempts": 1,
     "window_start": "2026-12-18T08:26:17.388809Z"
+  },
+  {
+    "key_hash": "d4e9c10a426d539ea51911e8377499aab0f50ee39f060e2266241ce39ae84ec8",
+    "attempts": 1,
+    "window_start": "2026-12-18T09:05:18.997470Z"
   }
 ]
