@@ -40,13 +40,17 @@ async function fetchData(path) {
 }
 
 async function fetchFresh(path) {
-  // Свежее чтение через API (для polling результатов workflow)
   const token = getDispatchToken();
   const headers = token ? { Authorization: 'Bearer ' + token } : {};
   const res = await fetch(CFG.API + 'contents/' + path + '?ref=main&t=' + Date.now(), { headers, cache: 'no-store' });
   if (!res.ok) return null;
   const data = await res.json();
-  try { return JSON.parse(atob(data.content)); } catch { return null; }
+  try {
+    const binary = atob(data.content.replace(/\s/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  } catch { return null; }
 }
 
 /* ---------- вызов workflow ---------- */
