@@ -212,7 +212,7 @@ async function renderRentList() {
     <div class="card">
       ${(o.gallery_urls && o.gallery_urls[0]) ? `<img class="thumb" src="${esc(o.gallery_urls[0])}" alt="">` : ''}
       <h3><a href="#/rent/${esc(o.id)}">${esc(o.name)}</a></h3>
-      <div class="meta">${o.price_per_night} ₽/сутки · ${o.area || '—'} м² · ${o.rooms || '—'} комн.</div>
+      <div class="meta">${o.price_per_night ?? '—'} ₽/сутки · ${o.area ?? '—'} м² · ${o.rooms ?? '—'} комн.</div>
       <p>${esc((o.description || '').slice(0, 150))}…</p>
     </div>`).join('');
   return `<div class="page page-rent"><div class="container">
