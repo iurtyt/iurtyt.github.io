@@ -1,0 +1,9 @@
+{
+  "email": "jijov@yandex.ru",
+  "password_hash": "PLACEHOLDER",
+  "reset_token": "",
+  "reset_expires": "",
+  "token_used": false,
+  "session_token": "",
+  "session_expires": ""
+}
