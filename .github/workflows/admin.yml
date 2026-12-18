@@ -1,0 +1,60 @@
+name: admin
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'action'
+        required: true
+        type: string
+      payload:
+        description: 'payload (JSON)'
+        required: true
+        type: string
+      session_token:
+        description: 'session token'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: admin
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: install deps
+        run: pip install bcrypt
+
+      - name: run admin script
+        env:
+          ACTION: ${{ inputs.action }}
+          PAYLOAD: ${{ inputs.payload }}
+          SESSION_TOKEN: ${{ inputs.session_token }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: python .github/scripts/admin.py
+
+      - name: commit changes
+        run: |
+          git config user.name  "admin-bot"
+          git config user.email "admin-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "admin: ${{ inputs.action }}"
+            git push
+          fi
