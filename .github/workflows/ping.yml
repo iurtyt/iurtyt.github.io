@@ -1,0 +1,48 @@
+name: ping
+
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: update ping.txt
+        run: echo "$(date -u +%FT%TZ)" > data/ping.txt
+
+      - name: clean old rate_limit windows
+        run: |
+          python - <<'PY'
+          import json, datetime, pathlib
+          p = pathlib.Path('data/rate_limit.json')
+          if not p.exists(): raise SystemExit
+          data = json.loads(p.read_text() or '[]')
+          now = datetime.datetime.utcnow()
+          keep = []
+          for r in data:
+              try:
+                  ws = datetime.datetime.fromisoformat(r['window_start'].replace('Z',''))
+                  if (now - ws).total_seconds() < 900: keep.append(r)
+              except Exception:
+                  pass
+          p.write_text(json.dumps(keep, ensure_ascii=False, indent=2))
+          PY
+
+      - name: commit
+        run: |
+          git config user.name  "ping-bot"
+          git config user.email "ping-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "ping: activity"
+            git push
+          fi
