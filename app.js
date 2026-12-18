@@ -374,12 +374,21 @@ function renderPrivacy() {
 
 function showLoginModal() {
   const root = document.getElementById('modal-root');
+  if (!root) { alert('Не найден #modal-root'); return; }
+
+  const hasToken = !!getDispatchToken();
+
   root.innerHTML = `
     <div class="modal-bg" id="login-bg">
       <div class="modal">
         <h2>Вход</h2>
+        ${!hasToken ? `
+          <label>Dispatch-токен GitHub (PAT: Actions — Read and write)</label>
+          <input id="lg_token" type="password" placeholder="github_pat_...">
+          <div class="hint" style="margin-bottom:8px">Сохранится в этом браузере.</div>
+        ` : ''}
         <label>Email</label>
-        <input id="lg_email" type="email" placeholder="email">
+        <input id="lg_email" type="email" placeholder="jijov@yandex.ru">
         <label>Пароль</label>
         <input id="lg_pass" type="password" placeholder="пароль">
         <div class="actions">
@@ -390,11 +399,53 @@ function showLoginModal() {
         <div class="error" id="lg_error"></div>
       </div>
     </div>`;
-  $('#lg_cancel', root).onclick = () => root.innerHTML = '';
-  $('#lg_bg', root).onclick = (e) => { if (e.target.id === 'login-bg') root.innerHTML = ''; };
-  $('#lg_go', root).onclick = doLogin;
-  $('#lg_forgot', root).onclick = () => { root.innerHTML = ''; location.hash = '#/reset'; };
-  $('#lg_pass', root).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  const byId = (id) => document.getElementById(id);
+
+  if (byId('lg_cancel')) byId('lg_cancel').onclick = () => { root.innerHTML = ''; };
+  if (byId('login-bg')) byId('login-bg').onclick = (e) => {
+    if (e.target.id === 'login-bg') root.innerHTML = '';
+  };
+  if (byId('lg_go')) byId('lg_go').onclick = doLogin;
+  if (byId('lg_forgot')) byId('lg_forgot').onclick = () => {
+    root.innerHTML = '';
+    location.hash = '#/reset';
+  };
+  if (byId('lg_pass')) byId('lg_pass').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+}
+
+async function doLogin() {
+  const email = document.getElementById('lg_email').value.trim();
+  const pass = document.getElementById('lg_pass').value;
+  const err = document.getElementById('lg_error');
+  err.textContent = '';
+
+  const tokEl = document.getElementById('lg_token');
+  if (tokEl) {
+    const tok = tokEl.value.trim();
+    if (!tok) { err.textContent = 'Укажите Dispatch-токен GitHub'; return; }
+    setDispatchToken(tok);
+  }
+
+  if (!email || !pass) { err.textContent = 'Заполните оба поля'; return; }
+
+  try {
+    const reqId = await dispatchWorkflow('login', { email, password: pass }, '');
+    err.textContent = 'Проверяем…';
+    const r = await waitForResult(reqId, 60000);
+
+    if (r.error) { err.textContent = r.error; return; }
+    if (!r.session_token) { err.textContent = 'Неверный email или пароль'; return; }
+
+    setSession({ token: r.session_token, expires: r.session_expires });
+    document.getElementById('modal-root').innerHTML = '';
+    location.hash = '#/admin';
+    router();
+  } catch (e) {
+    err.textContent = e.message;
+  }
 }
 
 async function doLogin() {
