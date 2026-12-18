@@ -1,8 +1,9 @@
 {
-  "request_id": "req_1797582470391_fsranp",
-  "at": "2026-12-18T08:28:04.178638Z",
+  "request_id": "req_1797582496031_rbpa2n",
+  "at": "2026-12-18T08:28:24.208130Z",
   "result": {
-    "ok": true
+    "ok": true,
+    "message": "если адрес зарегистрирован — письмо отправлено"
   },
   "error": null,
   "code": null,

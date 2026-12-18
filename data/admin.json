@@ -1,8 +1,8 @@
 {
   "email": "jijov@yandex.ru",
   "password_hash": "$2b$10$D/5ltA.kCvEUEw3wBSXMf.zEoanju69hO.OAdMDtY3rUkKPqgL1Rm",
-  "reset_token": "",
-  "reset_expires": "",
+  "reset_token": "3148047e5a63d739b1d1beba430e0b595e96af3d18ccf67c76b9d771527dc72f",
+  "reset_expires": "2026-12-18T08:58:22.753378Z",
   "token_used": false,
   "session_token": "",
   "session_expires": ""
