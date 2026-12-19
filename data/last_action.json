@@ -1,10 +1,10 @@
 {
-  "request_id": "req_1797672621608_1u28lr",
-  "at": "2026-12-19T09:30:36.959051Z",
+  "request_id": "req_1797672941632_c8tuqn",
+  "at": "2026-12-19T09:36:12.958255Z",
   "result": {
-    "ok": true
+    "error": "неверный email или пароль"
   },
-  "error": null,
+  "error": "неверный email или пароль",
   "code": null,
   "session_token": null,
   "session_expires": null
