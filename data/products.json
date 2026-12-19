@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "id": "pr_83a931c31a3c",
+    "name": "митка",
+    "photo_url": "",
+    "price": 1000,
+    "description": "при",
+    "stock": 1,
+    "sold": false,
+    "view_count": 0,
+    "active": true
+  }
+]
