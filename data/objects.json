@@ -26,19 +26,5 @@
     "gallery_urls": [],
     "view_count": 0,
     "active": true
-  },
-  {
-    "id": "o_c79de7ffe4a5",
-    "name": "fsjg",
-    "description": "",
-    "price_per_night": 2000,
-    "area": 45,
-    "rooms": 2,
-    "beds": 2,
-    "furniture": [],
-    "appliances": [],
-    "gallery_urls": [],
-    "view_count": 0,
-    "active": true
   }
 ]
