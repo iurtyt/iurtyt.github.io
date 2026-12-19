@@ -429,7 +429,7 @@ async function doLogin() {
   const tokEl = document.getElementById('lg_token');
   if (tokEl) {
     const tok = tokEl.value.trim();
-    if (!tok) { err.textContent = 'Укажите Dispatch-токен GitHub'; return; }
+    if (!tok) { err.textContent = 'Вставьте Dispatch-токен GitHub'; return; }
     setDispatchToken(tok);
   }
 
