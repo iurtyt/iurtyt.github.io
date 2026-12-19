@@ -1,10 +1,10 @@
 {
-  "request_id": "req_1797691895345_6jqdso",
-  "at": "2026-12-19T14:52:11.055818Z",
+  "request_id": "req_1797692141616_gcq6wb",
+  "at": "2026-12-19T14:55:54.659350Z",
   "result": {
-    "ok": true
+    "error": "не авторизован"
   },
-  "error": null,
+  "error": "не авторизован",
   "code": null,
   "session_token": null,
   "session_expires": null
