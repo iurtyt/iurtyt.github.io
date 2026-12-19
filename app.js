@@ -82,7 +82,7 @@ async function dispatchWorkflow(action, payload, sessionToken) {
 async function waitForResult(requestId, timeoutMs = 90000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
-    await sleep(2500);
+    await sleep(1000);
     const r = await fetchFresh('data/last_action.json');
     if (r && r.request_id === requestId) return r;
   }
