@@ -1,9 +1,9 @@
 {
   "email": "jijov@yandex.ru",
-  "password_hash": "PLACEHOLDER",
+  "password_hash": "$2b$10$2gynOq.vsBMrKlDPJ577o.mbwFJYahGmvHYeYDxvZ307ZjGyLtsxu",
   "reset_token": "",
   "reset_expires": "",
   "token_used": false,
-  "session_token": "",
-  "session_expires": ""
+  "session_token": "ttK7con6DLhYnwsVW19K2j_YaqzeZreUDqa3BPiTKXqVzj03jCHM3YkZ_JJYDdco",
+  "session_expires": "2026-12-19T17:28:03.940221Z"
 }

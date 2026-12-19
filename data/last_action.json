@@ -1,11 +1,13 @@
 {
-  "request_id": "req_1797585104801_1h2zs5",
-  "at": "2026-12-18T09:11:58.960205Z",
+  "request_id": "req_1797672471843_ixt7zi",
+  "at": "2026-12-19T09:28:03.940551Z",
   "result": {
-    "error": "неверный email или пароль"
+    "ok": true,
+    "session_token": "ttK7con6DLhYnwsVW19K2j_YaqzeZreUDqa3BPiTKXqVzj03jCHM3YkZ_JJYDdco",
+    "session_expires": "2026-12-19T17:28:03.940221Z"
   },
-  "error": "неверный email или пароль",
+  "error": null,
   "code": null,
-  "session_token": null,
-  "session_expires": null
+  "session_token": "ttK7con6DLhYnwsVW19K2j_YaqzeZreUDqa3BPiTKXqVzj03jCHM3YkZ_JJYDdco",
+  "session_expires": "2026-12-19T17:28:03.940221Z"
 }
