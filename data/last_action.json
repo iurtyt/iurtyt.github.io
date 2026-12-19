@@ -1,11 +1,13 @@
 {
-  "request_id": "req_1797685040610_f8npp5",
-  "at": "2026-12-19T12:57:31.824968Z",
+  "request_id": "req_1797685076933_3eop96",
+  "at": "2026-12-19T12:58:22.229393Z",
   "result": {
-    "error": "не авторизован"
+    "ok": true,
+    "session_token": "hoMsz0_DvZf3OINHcmgOA4nbm1pdLXXnCJcW1y0pQlXDTWC8iWCRQXL6ky0q8Seq",
+    "session_expires": "2026-12-19T20:58:22.229264Z"
   },
-  "error": "не авторизован",
+  "error": null,
   "code": null,
-  "session_token": null,
-  "session_expires": null
+  "session_token": "hoMsz0_DvZf3OINHcmgOA4nbm1pdLXXnCJcW1y0pQlXDTWC8iWCRQXL6ky0q8Seq",
+  "session_expires": "2026-12-19T20:58:22.229264Z"
 }
