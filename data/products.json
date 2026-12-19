@@ -1,13 +1,1 @@
-[
-  {
-    "id": "pr1",
-    "name": "Велосипед горный",
-    "photo_url": "",
-    "price": 15000,
-    "description": "Б/у, в хорошем состоянии. 21 скорость.",
-    "stock": 1,
-    "sold": false,
-    "view_count": 0,
-    "active": true
-  }
-]
+[]
