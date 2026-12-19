@@ -88,6 +88,42 @@ async function waitForResult(requestId, timeoutMs = 90000) {
   }
   throw new Error('Таймаут ожидания результата workflow');
 }
+/* ---------- батчинг просмотров ---------- */
+const VIEW_BATCH_KEY = 'view_batch';
+let viewTimer = null;
+
+function queueView(section, id) {
+  const key = section + ':' + id;
+  const batch = JSON.parse(localStorage.getItem(VIEW_BATCH_KEY) || '{}');
+  batch[key] = (batch[key] || 0) + 1;
+  localStorage.setItem(VIEW_BATCH_KEY, JSON.stringify(batch));
+  if (!viewTimer) viewTimer = setTimeout(flushViews, 15000);
+}
+
+async function flushViews() {
+  clearTimeout(viewTimer); viewTimer = null;
+  const batch = JSON.parse(localStorage.getItem(VIEW_BATCH_KEY) || '{}');
+  const entries = Object.entries(batch);
+  if (!entries.length) return;
+  localStorage.removeItem(VIEW_BATCH_KEY);
+
+  const events = entries.map(([k, n]) => {
+    const [section, id] = k.split(':');
+    return { section, id, count: n };
+  });
+
+  try {
+    await dispatchWorkflow('view_batch', { events });
+  } catch (e) {
+    const cur = JSON.parse(localStorage.getItem(VIEW_BATCH_KEY) || '{}');
+    entries.forEach(([k, n]) => cur[k] = (cur[k] || 0) + n);
+    localStorage.setItem(VIEW_BATCH_KEY, JSON.stringify(cur));
+  }
+}
+
+window.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushViews();
+});
 
 /* ======================================================================
    Роутер
