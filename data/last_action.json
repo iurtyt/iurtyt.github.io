@@ -1,11 +1,13 @@
 {
-  "request_id": "req_1797865557273_cb4llm",
-  "at": "2026-12-21T15:06:25.413046Z",
+  "request_id": "req_1797865602079_1z7szm",
+  "at": "2026-12-21T15:06:52.073864Z",
   "result": {
-    "ok": true
+    "ok": true,
+    "session_token": "eeqLucJNL4g3RJwGWeHbqfMKMAKRS_Bi6OrGcczs5igT13sCb-4vs3bjMx0Ls6RH",
+    "session_expires": "2026-12-21T23:06:52.073644Z"
   },
   "error": null,
   "code": null,
-  "session_token": null,
-  "session_expires": null
+  "session_token": "eeqLucJNL4g3RJwGWeHbqfMKMAKRS_Bi6OrGcczs5igT13sCb-4vs3bjMx0Ls6RH",
+  "session_expires": "2026-12-21T23:06:52.073644Z"
 }
