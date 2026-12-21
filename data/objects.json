@@ -12,19 +12,5 @@
     "gallery_urls": [],
     "view_count": 0,
     "active": true
-  },
-  {
-    "id": "o_dbb6fff0148a",
-    "name": "1",
-    "description": "1",
-    "price_per_night": 1,
-    "area": 1,
-    "rooms": 1,
-    "beds": 1,
-    "furniture": [],
-    "appliances": [],
-    "gallery_urls": [],
-    "view_count": 0,
-    "active": true
   }
 ]
