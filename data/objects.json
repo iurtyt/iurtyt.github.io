@@ -12,5 +12,19 @@
     "gallery_urls": [],
     "view_count": 0,
     "active": true
+  },
+  {
+    "id": "o_00fb1d10cebd",
+    "name": "101",
+    "description": "парк",
+    "price_per_night": 2000,
+    "area": 45,
+    "rooms": 2,
+    "beds": 2,
+    "furniture": [],
+    "appliances": [],
+    "gallery_urls": [],
+    "view_count": 0,
+    "active": true
   }
 ]
