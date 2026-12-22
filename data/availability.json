@@ -1,1 +1,65 @@
-[]
+[
+  {
+    "id": "G96H9RYW",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-22",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  },
+  {
+    "id": "LGDR3ENY",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-23",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  },
+  {
+    "id": "DZRANHUE",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-24",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  },
+  {
+    "id": "S34AVXPA",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-25",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  },
+  {
+    "id": "8VPTTPZM",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-26",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  },
+  {
+    "id": "QNXTKN45",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-27",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  },
+  {
+    "id": "8ZDAV4ER",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-28",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  },
+  {
+    "id": "38RJXHDX",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-29",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  },
+  {
+    "id": "YRGAP68Q",
+    "object_id": "o_8598da276fc7",
+    "date": "2026-12-30",
+    "status": "booked",
+    "booking_id": "3MGCE7LF"
+  }
+]
