@@ -1,15 +1,35 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>iurtyt — блог, аренда, услуги, продажа</title>
-  <meta name="description" content="Профессиональный блог, посуточная аренда жилья, услуги и продажа.">
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="description" content="Блог, посуточная аренда жилья, услуги, продажа — iurtyt.github.io">
+  <meta name="theme-color" content="#fafafa">
+  <meta name="format-detection" content="telephone=no">
+  <title>iurtyt.github.io</title>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://api.github.com" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-  <div id="app"></div>
+<body class="page-services">
+  <div class="page-container">
+    <header>
+      <div id="logo" class="logo" title="iurtyt">iurtyt</div>
+      <nav>
+        <a href="#/blog"     data-section="blog">Блог</a>
+        <a href="#/rent"     data-section="rent">Аренда</a>
+        <a href="#/services" data-section="services">Услуги</a>
+        <a href="#/shop"     data-section="shop">Продаю</a>
+        <a href="#/status"   data-section="status">Статус</a>
+      </nav>
+    </header>
+    <main id="main"></main>
+    <footer style="text-align:center;padding:16px;font-size:12px;opacity:.6">
+      © iurtyt.github.io · <a href="#/privacy">Политика конфиденциальности</a>
+    </footer>
+  </div>
   <div id="modal-root"></div>
-  <script src="/app.js" defer></script>
+  <script src="./app.js"></script>
+  <script src="./admin.js"></script>
 </body>
 </html>
