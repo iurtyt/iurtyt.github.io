@@ -22,5 +22,17 @@
     "check_out": "2026-12-27",
     "status": "new",
     "created_at": "2026-12-22T14:16:35.154881+00:00"
+  },
+  {
+    "id": "PQ42AVTP",
+    "object_id": "o_8598da276fc7",
+    "code": "FAMGZLC6",
+    "guest_name": "xfgn",
+    "phone": "452452",
+    "email": "xfgnxfgn@1.ru",
+    "check_in": "2026-12-22",
+    "check_out": "2026-12-27",
+    "status": "new",
+    "created_at": "2026-12-22T14:17:46.744331+00:00"
   }
 ]
