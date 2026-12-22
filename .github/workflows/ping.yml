@@ -1,4 +1,4 @@
-name: ping
+name: Ping
 
 on:
   schedule:
@@ -11,38 +11,41 @@ permissions:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
 
-      - name: update ping.txt
-        run: echo "$(date -u +%FT%TZ)" > data/ping.txt
+      - name: Update ping.txt
+        run: date -u +"%Y-%m-%dT%H:%M:%SZ" > data/ping.txt
 
-      - name: clean old rate_limit windows
+      - name: Clean old rate_limit windows
         run: |
-          python - <<'PY'
-          import json, datetime, pathlib
-          p = pathlib.Path('data/rate_limit.json')
-          if not p.exists(): raise SystemExit
-          data = json.loads(p.read_text() or '[]')
-          now = datetime.datetime.utcnow()
-          keep = []
-          for r in data:
+          python3 - <<'PY'
+          import json, time, os
+          p = 'data/rate_limit.json'
+          if os.path.exists(p):
               try:
-                  ws = datetime.datetime.fromisoformat(r['window_start'].replace('Z',''))
-                  if (now - ws).total_seconds() < 900: keep.append(r)
-              except Exception:
-                  pass
-          p.write_text(json.dumps(keep, ensure_ascii=False, indent=2))
+                  data = json.load(open(p))
+                  now = time.time() * 1000
+                  data = [e for e in data if now - e.get('window_start', 0) < 15 * 60 * 1000]
+                  json.dump(data, open(p, 'w'), ensure_ascii=False, indent=2)
+              except Exception as e:
+                  print('skip:', e)
           PY
 
-      - name: commit
+      - name: Clean old response files (24h+)
         run: |
-          git config user.name  "ping-bot"
-          git config user.email "ping-bot@users.noreply.github.com"
+          find data/responses -name '*.json' -mtime +1 -delete 2>/dev/null || true
+
+      - name: Commit
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
           git add -A
-          if git diff --cached --quiet; then
-            echo "nothing to commit"
-          else
-            git commit -m "ping: activity"
+          if ! git diff --staged --quiet; then
+            git commit -m "ping: keep-alive"
             git push
           fi
