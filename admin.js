@@ -392,7 +392,10 @@ function openCrudForm(def, item) {
 async function renderAdminBookings(el) {
   const bookings = (await fetchJSON('bookings')) || [];
   el.innerHTML = `<div class="card">
-    <h2>Брони (${bookings.length})</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0">Брони (${bookings.length})</h2>
+      ${bookings.length > 0 ? '<button id="bookings-clear" class="danger">Очистить все</button>' : ''}
+    </div>
     ${bookings.length === 0 ? '<p class="muted">Нет броней.</p>' :
       bookings.map(b => `
         <div class="admin-item" style="flex-direction:column;align-items:flex-start">
@@ -401,10 +404,11 @@ async function renderAdminBookings(el) {
             <span class="badge badge-${b.status}">${b.status}</span>
           </div>
           <div class="muted">Код: ${esc(b.code)} · тел: ${esc(b.phone)} · email: ${esc(b.email)}</div>
-          <div style="margin-top:8px">
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
             ${b.status === 'new' ? `
               <button class="ghost" data-confirm="${esc(b.id)}">Подтвердить</button>
-              <button class="danger" data-reject="${esc(b.id)}">Отклонить</button>` : ''}
+              <button class="ghost" data-reject="${esc(b.id)}">Отклонить</button>` : ''}
+            <button class="danger" data-delete="${esc(b.id)}">Удалить</button>
           </div>
         </div>`).join('')}
   </div>`;
@@ -414,6 +418,11 @@ async function renderAdminBookings(el) {
   el.querySelectorAll('[data-reject]').forEach(btn => {
     btn.onclick = () => bookingAction('booking_reject', btn.dataset.reject);
   });
+  el.querySelectorAll('[data-delete]').forEach(btn => {
+    btn.onclick = () => bookingDelete(btn.dataset.delete);
+  });
+  const clearBtn = document.getElementById('bookings-clear');
+  if (clearBtn) clearBtn.onclick = bookingsClear;
 }
 
 async function bookingAction(action, id) {
@@ -423,6 +432,36 @@ async function bookingAction(action, id) {
     const r = await pollResponse(requestId);
     if (r.status === 'ok') { invalidateCache('bookings', 'availability'); loadAdminTab('bookings'); }
     else alert(r.result?.error || 'Ошибка');
+  } catch (e) { alert(e.message); }
+}
+
+async function bookingDelete(id) {
+  if (!confirm('Удалить бронь? Занятые даты (если были) освободятся.')) return;
+  try {
+    const requestId = crypto.randomUUID();
+    await dispatchAction('booking_delete', { id }, requestId);
+    const r = await pollResponse(requestId);
+    if (r.status === 'ok') {
+      invalidateCache('bookings', 'availability');
+      loadAdminTab('bookings');
+    } else {
+      alert(r.result?.error || 'Ошибка удаления');
+    }
+  } catch (e) { alert(e.message); }
+}
+
+async function bookingsClear() {
+  if (!confirm('Удалить ВСЕ брони и освободить все занятые даты? Действие необратимо.')) return;
+  try {
+    const requestId = crypto.randomUUID();
+    await dispatchAction('bookings_clear', {}, requestId);
+    const r = await pollResponse(requestId);
+    if (r.status === 'ok') {
+      invalidateCache('bookings', 'availability');
+      loadAdminTab('bookings');
+    } else {
+      alert(r.result?.error || 'Ошибка очистки');
+    }
   } catch (e) { alert(e.message); }
 }
 
