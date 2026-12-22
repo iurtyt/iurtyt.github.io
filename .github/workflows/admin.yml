@@ -1,60 +1,66 @@
-name: admin
+name: Admin Actions
 
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'action'
+        description: 'login | logout | request_reset | confirm_reset | set_password | crud | view | view_batch | subscriber_add | booking_create | booking_confirm | booking_reject | appointment_create | appointment_confirm | appointment_reject | appointment_offline | purchase_create | purchase_confirm | purchase_reject | contacts_upsert | files_add | files_delete'
         required: true
-        type: string
       payload:
-        description: 'payload (JSON)'
-        required: true
-        type: string
-      session_token:
-        description: 'session token'
+        description: 'base64(JSON)'
         required: false
-        type: string
+        default: ''
+      session_token:
+        required: false
+        default: ''
+      request_id:
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
 concurrency:
-  group: admin
+  group: admin-write
   cancel-in-progress: false
 
 jobs:
-  run:
+  admin:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: install deps
+      - name: Install deps
         run: pip install bcrypt
 
-      - name: run admin script
+      - name: Run admin script
         env:
           ACTION: ${{ inputs.action }}
-          PAYLOAD: ${{ inputs.payload }}
+          PAYLOAD_B64: ${{ inputs.payload }}
           SESSION_TOKEN: ${{ inputs.session_token }}
+          REQUEST_ID: ${{ inputs.request_id }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SITE_URL: https://iurtyt.github.io
         run: python .github/scripts/admin.py
 
-      - name: commit changes
+      - name: Commit & push
         run: |
-          git config user.name  "admin-bot"
-          git config user.email "admin-bot@users.noreply.github.com"
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
           git add -A
-          if git diff --cached --quiet; then
-            echo "nothing to commit"
-          else
+          if ! git diff --staged --quiet; then
             git commit -m "admin: ${{ inputs.action }}"
+            git pull --rebase origin main || true
             git push
+          else
+            echo "No changes"
           fi
