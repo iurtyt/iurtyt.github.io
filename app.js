@@ -1,5 +1,5 @@
 // =========================================================================
-// app.js — публичная часть (v2: оптимизированная)
+// app.js — публичная часть (v3: оптимизированная + mailto fallback)
 // =========================================================================
 
 const REPO = 'iurtyt/iurtyt.github.io';
@@ -7,6 +7,7 @@ const DATA_URL = `https://raw.githubusercontent.com/${REPO}/main/data`;
 
 // ─── Утилиты ─────────────────────────────────────────────────────────────
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const hasToken = () => !!localStorage.getItem('gh_token');
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c =>
@@ -39,6 +40,13 @@ function deviceId() {
     localStorage.setItem('device_id', id);
   }
   return id;
+}
+
+// ─── mailto fallback ─────────────────────────────────────────────────────
+function openMailto(email, subject, body) {
+  const to = email || 'jijov@yandex.ru';
+  const url = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.location.href = url;
 }
 
 // ─── TTL-кэш ─────────────────────────────────────────────────────────────
@@ -86,6 +94,7 @@ const VIEW_BATCH_WINDOW = 5000;
 
 function queueView(entity, id) {
   if (!_viewQueue[entity]) return;
+  if (!hasToken()) return; // [mailto fallback] без токена просмотры не отправляем
   _viewQueue[entity].push(id);
   const total = Object.values(_viewQueue).reduce((s, a) => s + a.length, 0);
   if (total >= VIEW_BATCH_SIZE) {
@@ -97,6 +106,7 @@ function queueView(entity, id) {
 
 async function flushViews() {
   if (_viewTimer) { clearTimeout(_viewTimer); _viewTimer = null; }
+  if (!hasToken()) return; // [mailto fallback]
   const batch = {};
   let hasAny = false;
   for (const [entity, arr] of Object.entries(_viewQueue)) {
@@ -276,14 +286,18 @@ async function renderBlog(main, id) {
       if (localStorage.getItem(subKey)) return;
       localStorage.setItem(subKey, '1');
       btn.disabled = true; btn.textContent = 'Вы подписаны';
+      const sc = document.getElementById('sub-count');
+      if (sc) sc.textContent = (post.subscriber_count || 0) + 1;
+
+      if (!hasToken()) return; // [mailto fallback] без токена только локально
+
       try {
         await dispatchAction('subscriber_add', { post_id: post.id });
-        const sc = document.getElementById('sub-count');
-        if (sc) sc.textContent = (post.subscriber_count || 0) + 1;
       } catch (e) {
         console.warn('[subscribe]', e.message || e);
         localStorage.removeItem(subKey);
         btn.disabled = false; btn.textContent = 'Подписаться';
+        if (sc) sc.textContent = post.subscriber_count || 0;
       }
     });
     return;
@@ -428,6 +442,28 @@ async function renderRent(main, id, query) {
       if (n < 4) return alert('Минимум 4 суток');
 
       const resultEl = document.getElementById('booking-result');
+
+      // [mailto fallback] без токена — открываем почтовый клиент
+      if (!hasToken()) {
+        const to = (ct.rent && ct.rent.email) || 'jijov@yandex.ru';
+        const subject = `Бронь: ${obj.name} (${data.check_in} — ${data.check_out})`;
+        const body = [
+          `Объект: ${obj.name}`,
+          `ID объекта: ${obj.id}`,
+          `Даты: ${data.check_in} — ${data.check_out} (${n} суток)`,
+          `Сумма: ${n * obj.price_per_night} ₽`,
+          `Имя: ${data.guest_name}`,
+          `Телефон: ${data.phone}`,
+          `Email: ${data.email}`,
+          '',
+          'Согласие на обработку ПДн: да',
+          'Отправлено с сайта iurtyt.github.io'
+        ].join('\n');
+        openMailto(to, subject, body);
+        resultEl.innerHTML = `<div class="success">Открыт почтовый клиент. Отправьте письмо — мы свяжемся с вами. Если письмо не открылось, напишите на <a href="mailto:${esc(to)}">${esc(to)}</a>.</div>`;
+        return;
+      }
+
       resultEl.innerHTML = '<div class="loading">Отправка…</div>';
       try {
         const requestId = crypto.randomUUID();
@@ -469,6 +505,7 @@ async function renderServices(main) {
   const [services, contacts] = await Promise.all([fetchJSON('services'), fetchJSON('contacts')]);
   const ct = contacts || {};
   const list = (services || []).filter(s => s.active !== false);
+  const contactEmail = (ct.services && ct.services.email) || '';
 
   main.innerHTML = `
     <h1>Услуги</h1>
@@ -478,17 +515,21 @@ async function renderServices(main) {
           <h2>${esc(s.name)}</h2>
           <p>${esc(s.description || '')}</p>
           <p class="muted">${s.price} ₽ · ${s.duration || '—'} · просмотров: ${s.view_count || 0}</p>
-          <button class="book-service" data-id="${esc(s.id)}">Записаться</button>
+          <button class="book-service"
+                  data-id="${esc(s.id)}"
+                  data-name="${esc(s.name)}"
+                  data-contact="${esc(contactEmail)}">Записаться</button>
         </div>`).join('')}
     ${renderContactsBlock(ct.services)}`;
 
   list.forEach(s => queueView('services', s.id));
   main.querySelectorAll('.book-service').forEach(btn => {
-    btn.addEventListener('click', () => openServiceBooking(btn.dataset.id));
+    btn.addEventListener('click', () =>
+      openServiceBooking(btn.dataset.id, btn.dataset.contact || '', btn.dataset.name || ''));
   });
 }
 
-function openServiceBooking(serviceId) {
+function openServiceBooking(serviceId, contactEmail, serviceName) {
   const root = document.getElementById('modal-root');
   root.innerHTML = `
     <div class="modal-overlay" id="modal-overlay">
@@ -518,6 +559,27 @@ function openServiceBooking(serviceId) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
     const resEl = document.getElementById('svc-result');
+
+    // [mailto fallback]
+    if (!hasToken()) {
+      const to = contactEmail || 'jijov@yandex.ru';
+      const subject = `Запись на услугу: ${serviceName || serviceId}`;
+      const body = [
+        `Услуга: ${serviceName || serviceId}`,
+        `ID услуги: ${serviceId}`,
+        `Дата и время: ${data.date_time}`,
+        `Имя: ${data.guest_name}`,
+        `Телефон: ${data.phone}`,
+        `Email: ${data.email}`,
+        '',
+        'Согласие на обработку ПДн: да',
+        'Отправлено с сайта iurtyt.github.io'
+      ].join('\n');
+      openMailto(to, subject, body);
+      resEl.innerHTML = `<div class="success">Открыт почтовый клиент. Отправьте письмо — мы свяжемся с вами. Если письмо не открылось, напишите на <a href="mailto:${esc(to)}">${esc(to)}</a>.</div>`;
+      return;
+    }
+
     resEl.innerHTML = '<div class="loading">Отправка…</div>';
     try {
       const requestId = crypto.randomUUID();
@@ -535,6 +597,7 @@ async function renderShop(main) {
   const [products, contacts] = await Promise.all([fetchJSON('products'), fetchJSON('contacts')]);
   const ct = contacts || {};
   const list = (products || []).filter(p => p.active !== false && p.sold !== true);
+  const contactEmail = (ct.shop && ct.shop.email) || '';
 
   main.innerHTML = `
     <h1>Продаю</h1>
@@ -545,17 +608,22 @@ async function renderShop(main) {
           ${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="" loading="lazy" decoding="async" style="max-height:200px;border-radius:6px">` : ''}
           <p>${esc(p.description || '')}</p>
           <p><strong>${p.price} ₽</strong> · просмотров: ${p.view_count || 0}</p>
-          <button class="buy-btn" data-id="${esc(p.id)}">Купить</button>
+          <button class="buy-btn"
+                  data-id="${esc(p.id)}"
+                  data-name="${esc(p.name)}"
+                  data-price="${esc(p.price)}"
+                  data-contact="${esc(contactEmail)}">Купить</button>
         </div>`).join('')}
     ${renderContactsBlock(ct.shop)}`;
 
   list.forEach(p => queueView('products', p.id));
   main.querySelectorAll('.buy-btn').forEach(btn => {
-    btn.addEventListener('click', () => openProductBuy(btn.dataset.id));
+    btn.addEventListener('click', () =>
+      openProductBuy(btn.dataset.id, btn.dataset.contact || '', btn.dataset.name || '', btn.dataset.price || ''));
   });
 }
 
-function openProductBuy(productId) {
+function openProductBuy(productId, contactEmail, productName, productPrice) {
   const root = document.getElementById('modal-root');
   root.innerHTML = `
     <div class="modal-overlay" id="modal-overlay">
@@ -584,6 +652,27 @@ function openProductBuy(productId) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
     const resEl = document.getElementById('buy-result');
+
+    // [mailto fallback]
+    if (!hasToken()) {
+      const to = contactEmail || 'jijov@yandex.ru';
+      const subject = `Покупка: ${productName || productId}`;
+      const body = [
+        `Товар: ${productName || productId}`,
+        `ID товара: ${productId}`,
+        `Цена: ${productPrice} ₽`,
+        `Имя: ${data.guest_name}`,
+        `Телефон: ${data.phone}`,
+        `Email: ${data.email}`,
+        '',
+        'Согласие на обработку ПДн: да',
+        'Отправлено с сайта iurtyt.github.io'
+      ].join('\n');
+      openMailto(to, subject, body);
+      resEl.innerHTML = `<div class="success">Открыт почтовый клиент. Отправьте письмо — мы свяжемся с вами. Если письмо не открылось, напишите на <a href="mailto:${esc(to)}">${esc(to)}</a>.</div>`;
+      return;
+    }
+
     resEl.innerHTML = '<div class="loading">Отправка…</div>';
     try {
       const requestId = crypto.randomUUID();
