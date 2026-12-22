@@ -22,5 +22,17 @@
     "check_out": "2026-12-26",
     "status": "rejected",
     "created_at": "2026-12-22T09:39:29.879845+00:00"
+  },
+  {
+    "id": "3MGCE7LF",
+    "object_id": "o_8598da276fc7",
+    "code": "C6GNL7Q9",
+    "guest_name": "bbb",
+    "phone": "9136603751",
+    "email": "jijov@yandex.ru",
+    "check_in": "2026-12-22",
+    "check_out": "2026-12-31",
+    "status": "new",
+    "created_at": "2026-12-22T13:38:37.793204+00:00"
   }
 ]
