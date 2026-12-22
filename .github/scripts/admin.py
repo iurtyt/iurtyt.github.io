@@ -245,7 +245,6 @@ def h_crud(admin, session_token, payload, req_id):
 
 
 def h_view(payload, req_id):
-    """Одиночный инкремент (оставлен для обратной совместимости)."""
     entity = payload.get("entity")
     item_id = payload.get("id")
     if entity not in ("posts", "objects", "services", "products", "files"):
@@ -261,7 +260,6 @@ def h_view(payload, req_id):
 
 
 def h_view_batch(payload, req_id):
-    """Батч-инкремент просмотров: {batch: {entity: [id1, id2, ...]}}."""
     batch = payload.get("batch", {})
     if not isinstance(batch, dict):
         write_response(req_id, "error", {"error": "bad batch"})
@@ -377,6 +375,38 @@ def h_booking_reject(admin, session_token, payload, req_id):
     avail = [a for a in avail if a.get("booking_id") != b["id"]]
     save("availability.json", avail)
     write_response(req_id, "ok", {})
+
+
+def h_booking_delete(admin, session_token, payload, req_id):
+    """Удалить бронь и её занятые даты из availability.json."""
+    if not verify_session(admin, session_token):
+        write_response(req_id, "error", {"error": "не авторизован"})
+        return
+    bid = payload.get("id")
+    if not bid:
+        write_response(req_id, "error", {"error": "не указан id"})
+        return
+    bookings = load("bookings.json") or []
+    before = len(bookings)
+    bookings = [b for b in bookings if b.get("id") != bid]
+    if len(bookings) == before:
+        write_response(req_id, "error", {"error": "бронь не найдена"})
+        return
+    save("bookings.json", bookings)
+    avail = load("availability.json") or []
+    avail = [a for a in avail if a.get("booking_id") != bid]
+    save("availability.json", avail)
+    write_response(req_id, "ok", {"deleted": bid})
+
+
+def h_bookings_clear(admin, session_token, payload, req_id):
+    """Удалить все брони и освободить все даты."""
+    if not verify_session(admin, session_token):
+        write_response(req_id, "error", {"error": "не авторизован"})
+        return
+    save("bookings.json", [])
+    save("availability.json", [])
+    write_response(req_id, "ok", {"cleared": True})
 
 
 def h_appointment_create(payload, req_id):
@@ -570,6 +600,10 @@ def main():
             h_booking_confirm(admin, session_token, payload, req_id)
         elif action == "booking_reject":
             h_booking_reject(admin, session_token, payload, req_id)
+        elif action == "booking_delete":
+            h_booking_delete(admin, session_token, payload, req_id)
+        elif action == "bookings_clear":
+            h_bookings_clear(admin, session_token, payload, req_id)
         elif action == "appointment_create":
             h_appointment_create(payload, req_id)
         elif action == "appointment_offline":
